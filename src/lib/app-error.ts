@@ -7,14 +7,14 @@ export class AppError extends Error {
   code?: ErrorCode;
   cause?: Error;
 
-  constructor(errorContext: ErrorContext, error?: NodeJS.ErrnoException) {
+  constructor(errorContext: ErrorContext, error?: any) {
     super();
     // https://github.com/Microsoft/TypeScript/wiki/Breaking-Changes#extending-built-ins-like-error-array-and-map-may-no-longer-work
     Object.setPrototypeOf(this, AppError.prototype);
 
     const message = getErrorMessage(errorContext);
 
-    this.message = error ? `${message}: ${error.message}` : message;
+    this.message = error ? `${message}: ${error?.message}` : message;
     this.code = errorContext.code;
 
     Error.captureStackTrace(this, AppError);
