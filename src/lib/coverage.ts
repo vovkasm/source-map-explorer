@@ -1,9 +1,8 @@
-import { URL } from 'url';
+import { URL } from "node:url";
+import { AppError } from "./app-error";
+import { detectEOL, getFileContent } from "./helpers";
 
-import { getFileContent, detectEOL } from './helpers';
-import { AppError } from './app-error';
-
-import type { Bundle, Coverage, ColumnsRange, MappingRange, FileDataMap } from './types';
+import type { Bundle, ColumnsRange, Coverage, FileDataMap, MappingRange } from "./types";
 
 /**
  * Convert one-line coverage ranges (exclusive) into per line ranges (inclusive)
@@ -96,9 +95,7 @@ export function addCoverageRanges(bundles: Bundle[], coverageFilename?: string):
 
         // Start from filename and go up to path root
         for (let i = 0; i < partsA.length; i++) {
-          matchingBundles = matchingBundles.filter(
-            ([partsB]) => i < partsB.length && partsB[i] === partsA[i]
-          );
+          matchingBundles = matchingBundles.filter(([partsB]) => i < partsB.length && partsB[i] === partsA[i]);
 
           // Stop when exact (among bundles) match found or no matches found
           if (matchingBundles.length <= 1) {
@@ -109,17 +106,15 @@ export function addCoverageRanges(bundles: Bundle[], coverageFilename?: string):
         if (matchingBundles.length === 1) {
           const [[, bundleIndex]] = matchingBundles;
 
-          bundles[bundleIndex].coverageRanges = convertRangesToLinesRanges(
-            coverages[coverageIndex]
-          );
+          bundles[bundleIndex].coverageRanges = convertRangesToLinesRanges(coverages[coverageIndex]);
         }
       });
   } catch (error) {
-    throw new AppError({ code: 'CannotOpenCoverageFile' }, error);
+    throw new AppError({ code: "CannotOpenCoverageFile" }, error);
   }
 
   if (bundles.every(({ coverageRanges }) => coverageRanges === undefined)) {
-    throw new AppError({ code: 'NoCoverageMatches' });
+    throw new AppError({ code: "NoCoverageMatches" });
   }
 
   return bundles;
@@ -129,10 +124,7 @@ export function addCoverageRanges(bundles: Bundle[], coverageFilename?: string):
  * Find overlaps in arrays of column ranges, using ratcheting pointers instead of nested loops for
  * O(n) runtime instead of O(n^2)
  */
-function findCoveredMappingRanges(
-  mappingRanges: MappingRange[],
-  coveredRanges: ColumnsRange[]
-): MappingRange[] {
+function findCoveredMappingRanges(mappingRanges: MappingRange[], coveredRanges: ColumnsRange[]): MappingRange[] {
   let i = 0;
   let j = 0;
 
@@ -184,7 +176,7 @@ export function setCoveredSizes(
   line: string,
   files: FileDataMap,
   mappingRanges: MappingRange[],
-  coveredRanges: ColumnsRange[]
+  coveredRanges: ColumnsRange[],
 ): FileDataMap {
   findCoveredMappingRanges(mappingRanges, coveredRanges).forEach(({ start, end, source }) => {
     const rangeByteLength = Buffer.byteLength(line.substring(start, end + 1));

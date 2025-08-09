@@ -1,16 +1,15 @@
-import btoa from 'btoa';
-import ejs from 'ejs';
-import fs from 'fs';
-import path from 'path';
-import escapeHtml from 'escape-html';
-import { cloneDeep } from 'lodash';
+import fs from "node:fs";
+import path from "node:path";
+import btoa from "btoa";
+import ejs from "ejs";
+import escapeHtml from "escape-html";
+import { cloneDeep } from "lodash";
+import { getColorByPercent } from "./coverage";
+import { formatBytes, formatPercent, getCommonPathPrefix, getFileContent } from "./helpers";
 
-import { formatBytes, getCommonPathPrefix, getFileContent, formatPercent } from './helpers';
-import { getColorByPercent } from './coverage';
+import type { ExploreBundleResult, ExploreOptions, FileData, FileDataMap } from "./types";
 
-import type { ExploreOptions, ExploreBundleResult, FileData, FileDataMap } from './types';
-
-const COMBINED_BUNDLE_NAME = '[combined]';
+const COMBINED_BUNDLE_NAME = "[combined]";
 
 /**
  * Get webtreemap data to update map on bundle select
@@ -26,7 +25,7 @@ function getTreeDataMap(exploreResults: ExploreBundleResult[]): { [id: number]: 
   }
 
   for (const webTreeData of treeData) {
-    addSizeToTitle(webTreeData.data, webTreeData.data.data['$area']);
+    addSizeToTitle(webTreeData.data, webTreeData.data.data.$area);
   }
 
   return { ...treeData };
@@ -35,13 +34,10 @@ function getTreeDataMap(exploreResults: ExploreBundleResult[]): { [id: number]: 
 /**
  * Generate HTML file content for specified files
  */
-export function generateHtml(
-  exploreResults: ExploreBundleResult[],
-  options: ExploreOptions
-): string {
+export function generateHtml(exploreResults: ExploreBundleResult[], options: ExploreOptions): string {
   const assets = {
-    webtreemapJs: btoa(fs.readFileSync(require.resolve('./vendor/webtreemap.js'))),
-    webtreemapCss: btoa(fs.readFileSync(require.resolve('./vendor/webtreemap.css'))),
+    webtreemapJs: btoa(fs.readFileSync(require.resolve("./vendor/webtreemap.js"))),
+    webtreemapCss: btoa(fs.readFileSync(require.resolve("./vendor/webtreemap.css"))),
   };
 
   const treeDataMap = getTreeDataMap(exploreResults);
@@ -60,7 +56,7 @@ export function generateHtml(
     });
   }
 
-  const template = getFileContent(path.join(__dirname, 'tree-viz.ejs'));
+  const template = getFileContent(path.join(__dirname, "tree-viz.ejs"));
 
   return ejs.render(template, {
     options,
@@ -75,7 +71,7 @@ export function generateHtml(
  * Create a combined tree data where each of the inputs is a separate node under the root
  */
 export function makeMergedTreeDataMap(treeData: WebTreeData[]): WebTreeData {
-  const data: WebTreeMapNode = newNode('/');
+  const data: WebTreeMapNode = newNode("/");
 
   data.children = [];
 
@@ -84,7 +80,7 @@ export function makeMergedTreeDataMap(treeData: WebTreeData[]): WebTreeData {
 
     childTree.name = result.name;
 
-    data.data['$area'] += childTree.data['$area'];
+    data.data.$area += childTree.data.$area;
     data.children.push(childTree);
   }
 
@@ -106,10 +102,10 @@ export function makeMergedTreeDataMap(treeData: WebTreeData[]): WebTreeData {
 type TreeNodesMap = { [source: string]: string[] };
 
 function getNodePath(parts: string[], depthIndex: number): string {
-  return parts.slice(0, depthIndex + 1).join('/');
+  return parts.slice(0, depthIndex + 1).join("/");
 }
 
-const WEBPACK_FILENAME_PREFIX = 'webpack:///';
+const WEBPACK_FILENAME_PREFIX = "webpack:///";
 const WEBPACK_FILENAME_PREFIX_LENGTH = WEBPACK_FILENAME_PREFIX.length;
 const PATH_SEPARATOR_REGEX = /[\\/]/;
 
@@ -119,9 +115,9 @@ function splitFilename(file: string): string[] {
   // Treat webpack file prefix as a filename part
   if (webpackPrefixIndex !== -1) {
     return [
-      ...file.substring(0, webpackPrefixIndex).split('/'),
+      ...file.substring(0, webpackPrefixIndex).split("/"),
       WEBPACK_FILENAME_PREFIX,
-      ...file.substring(webpackPrefixIndex + WEBPACK_FILENAME_PREFIX_LENGTH).split('/'),
+      ...file.substring(webpackPrefixIndex + WEBPACK_FILENAME_PREFIX_LENGTH).split("/"),
     ].filter(Boolean);
   }
 
@@ -129,10 +125,7 @@ function splitFilename(file: string): string[] {
 }
 
 function getTreeNodesMap(fileDataMap: FileDataMap): TreeNodesMap {
-  let partsSourceTuples = Object.keys(fileDataMap).map<[string[], string]>((file) => [
-    splitFilename(file),
-    file,
-  ]);
+  let partsSourceTuples = Object.keys(fileDataMap).map<[string[], string]>((file) => [splitFilename(file), file]);
 
   const maxDepth = Math.max(...partsSourceTuples.map(([parts]) => parts.length));
 
@@ -154,7 +147,7 @@ function getTreeNodesMap(fileDataMap: FileDataMap): TreeNodesMap {
 
         if (!hasSameRootPaths) {
           // Collapse non-contributing path parts
-          return [[...parts.slice(0, depthIndex), parts.slice(depthIndex).join('/')], file];
+          return [[...parts.slice(0, depthIndex), parts.slice(depthIndex).join("/")], file];
         }
       }
 
@@ -189,7 +182,7 @@ export interface WebTreeData {
  */
 export function getWebTreeMapData(files: FileDataMap): WebTreeMapNode {
   const treeNodesMap = getTreeNodesMap(files);
-  const treeData = newNode('/');
+  const treeData = newNode("/");
 
   for (const source in files) {
     addNode(treeNodesMap[source], files[source], treeData);
@@ -208,7 +201,7 @@ function newNode(name: string): WebTreeMapNode {
 }
 
 function setNodeData(node: WebTreeMapNode, fileData: FileData): void {
-  const size = node.data['$area'] + fileData.size;
+  const size = node.data.$area + fileData.size;
 
   if (fileData.coveredSize !== undefined) {
     const coveredSize = (node.data.coveredSize || 0) + fileData.coveredSize;
@@ -217,7 +210,7 @@ function setNodeData(node: WebTreeMapNode, fileData: FileData): void {
     node.data.backgroundColor = getColorByPercent(coveredSize / size);
   }
 
-  node.data['$area'] = size;
+  node.data.$area = size;
 }
 
 function addNode(parts: string[], fileData: FileData, treeData: WebTreeMapNode): void {
@@ -258,7 +251,7 @@ function addSizeToTitle(node: WebTreeMapNode, total: number): void {
     titleParts.push(`Coverage: ${formatPercent(coveredSize, size, 1)}%`);
   }
 
-  node.name = titleParts.join(' • ');
+  node.name = titleParts.join(" • ");
 
   if (node.children) {
     node.children.forEach((child) => {

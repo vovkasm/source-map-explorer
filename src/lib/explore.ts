@@ -1,21 +1,21 @@
-import convert from 'convert-source-map';
-import path from 'path';
-import { BasicSourceMapConsumer, IndexedSourceMapConsumer, SourceMapConsumer } from 'source-map';
-import gzipSize from 'gzip-size';
-import { mapKeys } from 'lodash';
+import path from "node:path";
+import convert from "convert-source-map";
+import gzipSize from "gzip-size";
+import { mapKeys } from "lodash";
+import { type BasicSourceMapConsumer, type IndexedSourceMapConsumer, SourceMapConsumer } from "source-map";
 
-import { getBundleName } from './api';
+import { getBundleName } from "./api";
+import { AppError } from "./app-error";
+import { setCoveredSizes } from "./coverage";
 import {
-  getFileContent,
-  getCommonPathPrefix,
-  getFirstRegexMatch,
   detectEOL,
+  getCommonPathPrefix,
+  getFileContent,
+  getFirstRegexMatch,
   getOccurrencesCount,
   isEOLAtPosition,
   mergeRanges,
-} from './helpers';
-import { AppError } from './app-error';
-import { setCoveredSizes } from './coverage';
+} from "./helpers";
 
 import type {
   Bundle,
@@ -26,22 +26,19 @@ import type {
   FileDataMap,
   FileSizes,
   MappingRange,
-} from './types';
+} from "./types";
 
-export const UNMAPPED_KEY = '[unmapped]';
-export const SOURCE_MAP_COMMENT_KEY = '[sourceMappingURL]';
-export const NO_SOURCE_KEY = '[no source]';
-export const EOL_KEY = '[EOLs]';
+export const UNMAPPED_KEY = "[unmapped]";
+export const SOURCE_MAP_COMMENT_KEY = "[sourceMappingURL]";
+export const NO_SOURCE_KEY = "[no source]";
+export const EOL_KEY = "[EOLs]";
 
 export const SPECIAL_FILENAMES = [UNMAPPED_KEY, SOURCE_MAP_COMMENT_KEY, NO_SOURCE_KEY, EOL_KEY];
 
 /**
  * Analyze a bundle
  */
-export async function exploreBundle(
-  bundle: Bundle,
-  options: ExploreOptions
-): Promise<ExploreBundleResult> {
+export async function exploreBundle(bundle: Bundle, options: ExploreOptions): Promise<ExploreBundleResult> {
   const { code, map, coverageRanges } = bundle;
 
   const sourceMapData = await loadSourceMap(code, map);
@@ -88,14 +85,14 @@ async function loadSourceMap(codeFile: File, sourceMapFile?: File): Promise<Sour
     }
 
     if (!converter) {
-      throw new AppError({ code: 'NoSourceMap' });
+      throw new AppError({ code: "NoSourceMap" });
     }
 
     consumer = await new SourceMapConsumer(converter.toJSON());
   }
 
   if (!consumer) {
-    throw new AppError({ code: 'NoSourceMap' });
+    throw new AppError({ code: "NoSourceMap" });
   }
 
   return {
@@ -112,9 +109,7 @@ const MAP_FILE_COMMENT_REGEX = convert.mapFileCommentRegex;
  */
 function getSourceMapComment(fileContent: string): string {
   const sourceMapComment =
-    getFirstRegexMatch(COMMENT_REGEX, fileContent) ||
-    getFirstRegexMatch(MAP_FILE_COMMENT_REGEX, fileContent) ||
-    '';
+    getFirstRegexMatch(COMMENT_REGEX, fileContent) || getFirstRegexMatch(MAP_FILE_COMMENT_REGEX, fileContent) || "";
 
   // Remove trailing EOLs
   return sourceMapComment.trim();
@@ -185,7 +180,7 @@ function checkInvalidMappingColumn(context: ComputeFileSizesContext): void {
     }
 
     throw new AppError({
-      code: 'InvalidMappingColumn',
+      code: "InvalidMappingColumn",
       generatedLine,
       generatedColumn,
       maxColumn: line.length,
@@ -199,13 +194,13 @@ function checkInvalidMappingColumn(context: ComputeFileSizesContext): void {
 function computeFileSizes(
   sourceMapData: SourceMapData,
   options: ExploreOptions,
-  coverageRanges?: CoverageRange[][]
+  coverageRanges?: CoverageRange[][],
 ): FileSizes {
   const { consumer, codeFileContent: fileContent } = sourceMapData;
 
   const sourceMapComment = getSourceMapComment(fileContent);
   // Remove inline source map comment, source map file comment and trailing EOLs
-  const sourceContent = fileContent.replace(sourceMapComment, '').trim();
+  const sourceContent = fileContent.replace(sourceMapComment, "").trim();
 
   const eol = detectEOL(fileContent);
   // Assume only one type of EOL is used
@@ -216,7 +211,7 @@ function computeFileSizes(
   const context: ComputeFileSizesContext = {
     generatedLine: -1,
     generatedColumn: -1,
-    line: '',
+    line: "",
     source: null,
     consumer,
     mapReferenceEOLSources: new Set(),
@@ -235,7 +230,7 @@ function computeFileSizes(
       }
 
       throw new AppError({
-        code: 'InvalidMappingLine',
+        code: "InvalidMappingLine",
         generatedLine,
         maxLine: lines.length,
       });
@@ -311,9 +306,7 @@ function computeFileSizes(
   }
 
   return {
-    ...(options.excludeSourceMapComment
-      ? { totalBytes: totalBytes - sourceMapCommentBytes }
-      : { totalBytes }),
+    ...(options.excludeSourceMapComment ? { totalBytes: totalBytes - sourceMapCommentBytes } : { totalBytes }),
     mappedBytes,
     ...(!options.onlyMapped && { unmappedBytes }),
     eolBytes,
@@ -328,15 +321,15 @@ export function adjustSourcePaths(fileSizeMap: FileDataMap, options: ExploreOpti
     const length = prefix.length;
 
     if (length) {
-      fileSizeMap = mapKeys(fileSizeMap, (size, source) => source.slice(length));
+      fileSizeMap = mapKeys(fileSizeMap, (_size, source) => source.slice(length));
     }
   }
 
   if (options.replaceMap) {
     fileSizeMap = Object.entries(options.replaceMap).reduce((result, [before, after]) => {
-      const regexp = new RegExp(before, 'g');
+      const regexp = new RegExp(before, "g");
 
-      return mapKeys(result, (size, source) => source.replace(regexp, after));
+      return mapKeys(result, (_size, source) => source.replace(regexp, after));
     }, fileSizeMap);
   }
 

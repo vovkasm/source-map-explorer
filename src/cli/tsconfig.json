@@ -7,7 +7,5 @@
     "sourceMap": true,
     "inlineSources": true
   },
-  "references": [
-    { "path": "../lib" }
-  ]
+  "references": [{ "path": "../lib" }]
 }

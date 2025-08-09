@@ -1,10 +1,9 @@
-import glob from 'glob';
-import { partition, flatMap, isString, toPairs, fromPairs, sortBy } from 'lodash';
-
-import { exploreBundle, UNMAPPED_KEY, SPECIAL_FILENAMES } from './explore';
-import { AppError, getErrorMessage } from './app-error';
-import { formatOutput, saveOutputToFile } from './output';
-import { addCoverageRanges } from './coverage';
+import glob from "glob";
+import { flatMap, fromPairs, isString, partition, sortBy, toPairs } from "lodash";
+import { AppError, getErrorMessage } from "./app-error";
+import { addCoverageRanges } from "./coverage";
+import { exploreBundle, SPECIAL_FILENAMES, UNMAPPED_KEY } from "./explore";
+import { formatOutput, saveOutputToFile } from "./output";
 
 import type {
   Bundle,
@@ -13,7 +12,7 @@ import type {
   ExploreErrorResult,
   ExploreOptions,
   ExploreResult,
-} from './types';
+} from "./types";
 
 function adjustOptions(options: ExploreOptions): ExploreOptions {
   /* Unmapped bytes cannot be calculate because it's impossible to get total size by summing files'
@@ -30,14 +29,12 @@ function adjustOptions(options: ExploreOptions): ExploreOptions {
  */
 export async function explore(
   bundlesAndFileTokens: BundlesAndFileTokens,
-  options: ExploreOptions = {}
+  options: ExploreOptions = {},
 ): Promise<ExploreResult> {
-  bundlesAndFileTokens = Array.isArray(bundlesAndFileTokens)
-    ? bundlesAndFileTokens
-    : [bundlesAndFileTokens];
+  bundlesAndFileTokens = Array.isArray(bundlesAndFileTokens) ? bundlesAndFileTokens : [bundlesAndFileTokens];
 
   if (bundlesAndFileTokens.length === 0) {
-    throw new AppError({ code: 'NoBundles' });
+    throw new AppError({ code: "NoBundles" });
   }
 
   adjustOptions(options);
@@ -52,10 +49,8 @@ export async function explore(
 
   const results = await Promise.all(
     bundles.map((bundle) =>
-      exploreBundle(bundle, options).catch<ExploreErrorResult>((error) =>
-        onExploreError(bundle, error)
-      )
-    )
+      exploreBundle(bundle, options).catch<ExploreErrorResult>((error) => onExploreError(bundle, error)),
+    ),
   );
 
   const exploreResult = getExploreResult(results, options);
@@ -74,13 +69,9 @@ export async function explore(
  * Expand list of file tokens into a list of bundles
  */
 export function getBundles(fileTokens: string[]): Bundle[] {
-  const filenames = flatMap(fileTokens, (filePath) =>
-    glob.hasMagic(filePath) ? expandGlob(filePath) : filePath
-  );
+  const filenames = flatMap(fileTokens, (filePath) => (glob.hasMagic(filePath) ? expandGlob(filePath) : filePath));
 
-  const [mapFilenames, codeFilenames] = partition(filenames, (filename) =>
-    filename.endsWith('.map')
-  );
+  const [mapFilenames, codeFilenames] = partition(filenames, (filename) => filename.endsWith(".map"));
 
   return codeFilenames.map<Bundle>((code) => ({
     code,
@@ -90,7 +81,7 @@ export function getBundles(fileTokens: string[]): Bundle[] {
 
 function expandGlob(pattern: string): string[] {
   // Make sure pattern match `.map` files as well
-  if (pattern.endsWith('.js')) {
+  if (pattern.endsWith(".js")) {
     pattern = `${pattern}?(.map)`;
   }
 
@@ -98,7 +89,7 @@ function expandGlob(pattern: string): string[] {
 }
 
 export function getBundleName(bundle: Bundle): string {
-  return Buffer.isBuffer(bundle.code) ? 'Buffer' : bundle.code;
+  return Buffer.isBuffer(bundle.code) ? "Buffer" : bundle.code;
 }
 
 /**
@@ -107,7 +98,7 @@ export function getBundleName(bundle: Bundle): string {
 function onExploreError(bundle: Bundle, error: NodeJS.ErrnoException): ExploreErrorResult {
   return {
     bundleName: getBundleName(bundle),
-    code: error.code || 'Unknown',
+    code: error.code || "Unknown",
     message: error.message,
     error,
   };
@@ -122,12 +113,9 @@ function sortFilenames(bundles: ExploreBundleResult[]): ExploreBundleResult[] {
 
 function getExploreResult(
   results: (ExploreBundleResult | ExploreErrorResult)[],
-  options: ExploreOptions
+  options: ExploreOptions,
 ): ExploreResult {
-  const [bundles, errors] = partition(
-    results,
-    (result): result is ExploreBundleResult => 'files' in result
-  );
+  const [bundles, errors] = partition(results, (result): result is ExploreBundleResult => "files" in result);
 
   let sortedBundles = sortBy(bundles, (bundle) => bundle.bundleName);
 
@@ -154,16 +142,14 @@ function getPostExploreErrors(exploreBundleResults: ExploreBundleResult[]): Expl
 
     // Check if source map contains only one file - this make result useless when exploring single bundle
     if (isSingleBundle) {
-      const filenames = Object.keys(files).filter(
-        (filename) => !SPECIAL_FILENAMES.includes(filename)
-      );
+      const filenames = Object.keys(files).filter((filename) => !SPECIAL_FILENAMES.includes(filename));
 
       if (filenames.length === 1) {
         errors.push({
           bundleName,
           isWarning: true,
-          code: 'OneSourceSourceMap',
-          message: getErrorMessage({ code: 'OneSourceSourceMap', filename: filenames[0] }),
+          code: "OneSourceSourceMap",
+          message: getErrorMessage({ code: "OneSourceSourceMap", filename: filenames[0] }),
         });
       }
     }
@@ -175,8 +161,8 @@ function getPostExploreErrors(exploreBundleResults: ExploreBundleResult[]): Expl
         errors.push({
           bundleName,
           isWarning: true,
-          code: 'UnmappedBytes',
-          message: getErrorMessage({ code: 'UnmappedBytes', unmappedBytes, totalBytes }),
+          code: "UnmappedBytes",
+          message: getErrorMessage({ code: "UnmappedBytes", unmappedBytes, totalBytes }),
         });
       }
     }

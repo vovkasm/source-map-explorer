@@ -15,24 +15,24 @@ export interface FileSizes {
 }
 
 export type ErrorCode =
-  | 'Unknown'
-  | 'NoBundles'
-  | 'NoSourceMap'
-  | 'OneSourceSourceMap'
-  | 'UnmappedBytes'
-  | 'InvalidMappingLine'
-  | 'InvalidMappingColumn'
-  | 'CannotSaveFile'
-  | 'CannotCreateTempFile'
-  | 'CannotOpenTempFile'
-  | 'CannotOpenCoverageFile'
-  | 'NoCoverageMatches';
+  | "Unknown"
+  | "NoBundles"
+  | "NoSourceMap"
+  | "OneSourceSourceMap"
+  | "UnmappedBytes"
+  | "InvalidMappingLine"
+  | "InvalidMappingColumn"
+  | "CannotSaveFile"
+  | "CannotCreateTempFile"
+  | "CannotOpenTempFile"
+  | "CannotOpenCoverageFile"
+  | "NoCoverageMatches";
 
 export type File = string | Buffer;
 
 export type ReplaceMap = Record<string, string>;
 
-type OutputFormat = 'json' | 'tsv' | 'html';
+type OutputFormat = "json" | "tsv" | "html";
 
 /** Represents single bundle */
 export interface Bundle {
@@ -114,7 +114,7 @@ export interface CoverageRange {
 }
 
 // TODO: Remove when https://github.com/mozilla/source-map/pull/374 is published
-declare module 'source-map' {
+declare module "source-map" {
   export interface MappingItem {
     lastGeneratedColumn: number | null;
   }

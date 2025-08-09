@@ -1,6 +1,6 @@
-import fs from 'fs';
+import fs from "node:fs";
 
-import type { MappingRange } from './types';
+import type { MappingRange } from "./types";
 
 export function getFileContent(file: Buffer | string): string {
   const buffer = Buffer.isBuffer(file) ? file : fs.readFileSync(file);
@@ -8,7 +8,7 @@ export function getFileContent(file: Buffer | string): string {
   return buffer.toString();
 }
 
-const BYTE_SIZES = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+const BYTE_SIZES = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
 // Bytes
 const SIZE_BASE = 1024;
 
@@ -20,7 +20,7 @@ export function formatBytes(bytes: number, decimals = 2): string {
   if (bytes === 0) return `0 ${BYTE_SIZES[0]}`;
 
   const exponent = Math.floor(Math.log(bytes) / Math.log(SIZE_BASE));
-  const value = bytes / Math.pow(SIZE_BASE, exponent);
+  const value = bytes / SIZE_BASE ** exponent;
 
   // `parseFloat` removes trailing zero
   return `${parseFloat(value.toFixed(decimals))} ${BYTE_SIZES[exponent]}`;
@@ -38,7 +38,7 @@ const PATH_SEPARATOR_REGEX = /(\/)/;
  * @param paths List of filenames
  */
 export function getCommonPathPrefix(paths: string[]): string {
-  if (paths.length < 2) return '';
+  if (paths.length < 2) return "";
 
   const A = paths.concat().sort();
   const a1 = A[0].split(PATH_SEPARATOR_REGEX);
@@ -49,7 +49,7 @@ export function getCommonPathPrefix(paths: string[]): string {
 
   while (i < L && a1[i] === a2[i]) i++;
 
-  return a1.slice(0, i).join('');
+  return a1.slice(0, i).join("");
 }
 
 export function getFirstRegexMatch(regex: RegExp, string: string): string | null {
@@ -58,8 +58,8 @@ export function getFirstRegexMatch(regex: RegExp, string: string): string | null
   return match ? match[0] : null;
 }
 
-const LF = '\n';
-const CR_LF = '\r\n';
+const LF = "\n";
+const CR_LF = "\r\n";
 
 export function detectEOL(content: string): string {
   return content.includes(CR_LF) ? CR_LF : LF;

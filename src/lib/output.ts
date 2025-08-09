@@ -1,39 +1,35 @@
-import os from 'os';
-import path from 'path';
-import fs from 'fs';
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { AppError } from "./app-error";
+import { generateHtml } from "./html";
 
-import { generateHtml } from './html';
-import { AppError } from './app-error';
+import type { ExploreBundleResult, ExploreOptions, ExploreResult } from "./types";
 
-import type { ExploreBundleResult, ExploreOptions, ExploreResult } from './types';
-
-export function formatOutput(
-  results: ExploreBundleResult[],
-  options: ExploreOptions
-): string | undefined {
+export function formatOutput(results: ExploreBundleResult[], options: ExploreOptions): string | undefined {
   if (!options.output) {
     return;
   }
 
   switch (options.output.format) {
-    case 'json':
-      return JSON.stringify({ results }, null, '  ');
+    case "json":
+      return JSON.stringify({ results }, null, "  ");
 
-    case 'tsv':
+    case "tsv":
       return outputAsTsv(results);
 
-    case 'html':
+    case "html":
       return generateHtml(results, options);
   }
 }
 
 function outputAsTsv(results: ExploreBundleResult[]): string {
-  const lines = ['Source\tSize'];
+  const lines = ["Source\tSize"];
 
   results.forEach((bundle, index) => {
     if (index > 0) {
       // Separate bundles by empty line
-      lines.push('');
+      lines.push("");
     }
 
     Object.entries(bundle.files)
@@ -66,7 +62,7 @@ export function saveOutputToFile(result: ExploreResult, options: ExploreOptions)
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(filename, output);
     } catch (error) {
-      throw new AppError({ code: 'CannotSaveFile' }, error);
+      throw new AppError({ code: "CannotSaveFile" }, error);
     }
   }
 }
