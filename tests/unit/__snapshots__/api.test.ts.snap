@@ -85,18 +85,18 @@ exports['api explore should generate data calculating gzip size 1'] = {
     {
       "bundleName": "data/foo.min.js",
       "totalBytes": 392,
-      "mappedBytes": 510,
+      "mappedBytes": 511,
       "eolBytes": 1,
       "sourceMapCommentBytes": 55,
       "files": {
         "../../node_modules/browser-pack/_prelude.js": {
-          "size": 300
+          "size": 299
         },
         "src/bar.js": {
-          "size": 108
+          "size": 107
         },
         "src/foo.js": {
-          "size": 102
+          "size": 105
         },
         "[sourceMappingURL]": {
           "size": 55
@@ -108,22 +108,22 @@ exports['api explore should generate data calculating gzip size 1'] = {
     },
     {
       "bundleName": "data/inline-map.js",
-      "totalBytes": 1576,
-      "mappedBytes": 510,
+      "totalBytes": 1592,
+      "mappedBytes": 511,
       "eolBytes": 1,
-      "sourceMapCommentBytes": 1208,
+      "sourceMapCommentBytes": 1222,
       "files": {
         "../../node_modules/browser-pack/_prelude.js": {
-          "size": 300
+          "size": 299
         },
         "src/bar.js": {
-          "size": 108
+          "size": 107
         },
         "src/foo.js": {
-          "size": 102
+          "size": 105
         },
         "[sourceMappingURL]": {
-          "size": 1208
+          "size": 1222
         },
         "[EOLs]": {
           "size": 1
