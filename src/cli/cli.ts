@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import chalk from "chalk";
 import { groupBy, isString } from "lodash";
 import open from "open";
-import temp from "temp";
+import tmp from "tmp";
 import yargs from "yargs";
 
 import { explore } from "../lib/api";
@@ -219,7 +221,7 @@ async function writeHtmlToTempFile(html?: string): Promise<void> {
   }
 
   try {
-    const tempFile = temp.path({ prefix: "sme-result-", suffix: ".html" });
+    const tempFile = path.join(os.tmpdir(), tmp.tmpNameSync({ prefix: "sme-result-", postfix: ".html" }));
 
     fs.writeFileSync(tempFile, html);
 

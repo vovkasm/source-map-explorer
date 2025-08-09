@@ -1,6 +1,6 @@
+import fs from 'node:fs';
 import { expect } from 'chai';
-import fs from 'fs';
-import rimraf from 'rimraf';
+import {rimrafSync} from 'rimraf';
 import snapshot from '@smpx/snap-shot-it';
 
 import { explore, getBundles } from '../../src/lib/api';
@@ -191,7 +191,7 @@ describe('api', () => {
             '<title>data/inline-map.js - Source Map Explorer</title>'
           );
 
-          rimraf.sync(cleanPath || filename);
+          rimrafSync(cleanPath || filename);
         });
       });
     });
