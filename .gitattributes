@@ -176,7 +176,7 @@ TODO              text
 .gitconfig        text
 .htaccess         text
 *.lock            text -diff
-package-lock.json text -diff
+package-lock.json text
 *.toml            text
 *.yaml            text
 *.yml             text
