@@ -135,7 +135,7 @@ function parseArguments(): Arguments {
 
       return true;
     })
-    .parse();
+    .parseSync();
 
   // Trim extra quotes
   const quoteRegex = /'/g;
