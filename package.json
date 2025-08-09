@@ -100,7 +100,7 @@
     "concat-stream": "^2.0.0",
     "copyfiles": "^2.4.1",
     "coveralls": "^3.1.0",
-    "cross-env": "^7.0.3",
+    "cross-env": "^10.0.0",
     "cross-spawn": "^7.0.3",
     "generate-source-map": "0.0.5",
     "mocha": "^11.0.0",
