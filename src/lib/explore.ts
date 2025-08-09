@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import convert from "convert-source-map";
 import gzipSize from "gzip-size";
@@ -81,7 +82,10 @@ async function loadSourceMap(codeFile: File, sourceMapFile?: File): Promise<Sour
     let converter = convert.fromSource(codeFileContent);
 
     if (!converter && !Buffer.isBuffer(codeFile)) {
-      converter = convert.fromMapFileSource(codeFileContent, path.dirname(codeFile));
+      const baseDir = path.dirname(codeFile);
+      converter = convert.fromMapFileSource(codeFileContent, (filename) => {
+        return fs.readFileSync(path.resolve(baseDir, filename), "utf-8");
+      });
     }
 
     if (!converter) {

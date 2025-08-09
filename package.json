@@ -59,7 +59,7 @@
   "dependencies": {
     "btoa": "^1.2.1",
     "chalk": "^4.1.0",
-    "convert-source-map": "^1.7.0",
+    "convert-source-map": "^2.0.0",
     "ejs": "^3.1.5",
     "escape-html": "^1.0.3",
     "glob": "^7.1.6",
@@ -81,7 +81,7 @@
     "@types/chai": "^5.2.2",
     "@types/chai-as-promised": "^8.0.2",
     "@types/concat-stream": "^2.0.0",
-    "@types/convert-source-map": "^1.5.1",
+    "@types/convert-source-map": "^2.0.0",
     "@types/cross-spawn": "^6.0.6",
     "@types/ejs": "^3.0.5",
     "@types/escape-html": "1.0.0",
