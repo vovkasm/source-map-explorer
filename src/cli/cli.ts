@@ -221,18 +221,17 @@ async function writeHtmlToTempFile(html?: string): Promise<void> {
   }
 
   try {
-    const tempFile = path.join(os.tmpdir(), tmp.tmpNameSync({ prefix: "sme-result-", postfix: ".html" }));
+    const tempFile = tmp.fileSync({ keep: true, prefix: "sme-result-", postfix: ".html" });
+    fs.writeFileSync(tempFile.name, html);
 
-    fs.writeFileSync(tempFile, html);
-
-    const childProcess = await open(tempFile);
+    const childProcess = await open(tempFile.name);
 
     if (childProcess.stderr) {
       // Catch error output from child process
       childProcess.stderr.once("data", (error: Buffer) => {
         // TODO: Figure out why `#< CLIXML` ends up in stderr. Maybe we should simply ignore it
         if (error.toString().trim() !== "#< CLIXML") {
-          logError({ code: "CannotOpenTempFile", tempFile, error });
+          logError({ code: "CannotOpenTempFile", tempFile: tempFile.name, error });
         }
       });
     }

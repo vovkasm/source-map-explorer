@@ -240,8 +240,11 @@ function computeFileSizes(
       });
     }
 
+    const normLastGeneratedColumn =
+      lastGeneratedColumn !== null && Number.isFinite(lastGeneratedColumn) ? lastGeneratedColumn : line.length - 1;
+
     context.generatedLine = generatedLine;
-    context.generatedColumn = lastGeneratedColumn || generatedColumn;
+    context.generatedColumn = generatedColumn;
     context.line = line;
     context.source = source;
 
@@ -250,7 +253,7 @@ function computeFileSizes(
     }
 
     const start = generatedColumn;
-    const end = lastGeneratedColumn === null ? line.length - 1 : lastGeneratedColumn;
+    const end = normLastGeneratedColumn;
 
     const lineRanges = mappingRanges[lineIndex] || [];
 
